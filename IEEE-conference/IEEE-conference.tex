@@ -25,9 +25,9 @@
 \title{IntentGate: Action Gating Against Prompt Injection and Tool Poisoning in Tool-Using LLM Agents}
 
 
-% Author block: 5 authors, all real. Affiliations: superscript 1 = United International University
-% (Atikur Rahaman, Salman Rohoman Nayeem); 2 = Independent University (Faiaz); 3 = Khulna University
-% (Farid); 4 = BRAC University (Aquib Azmain). ORCID iD badges on authors 1-3 and 5; no printed emails.
+% Author block: 4 authors, all real. Affiliations: superscript 1 = United International University
+% (Atikur Rahaman); 2 = Independent University (Faiaz); 3 = Khulna University
+% (Farid); 4 = BRAC University (Aquib Azmain). ORCID iD badges on all 4; no printed emails.
 % The default build is anonymous for the double-blind submission. For the named version:
 % pdflatex -jobname=IEEE-conference_authors "\def\PaperAnonymous{0}\input{IEEE-conference.tex}"
 \ifnum\PaperAnonymous=1
@@ -85,21 +85,21 @@ ToolGate requires a hand-authored contract for each tool~\cite{liu2026toolgate}.
   \setlength{\tabcolsep}{4pt}
   \begin{tabular}{|p{56pt}|p{82pt}|p{92pt}|c|p{88pt}|p{88pt}|}
     \hline
-    System        & Policy source                           & Enforcement                    & LLM/action   & \shortstack{InjecAgent/                                  \\MCPTox} & Setup cost \\
+    System        & Policy source                           & Enforcement                    & LLM/action   & \shortstack{InjecAgent/                                  \\MCPTox} & Setup cost                     \\
     \hline
-    CaMeL         & Model-level                             & Capability taint tracking      & No           & No                      & Model change                   \\
+    CaMeL         & Model-level                             & Capability taint tracking      & No           & No                                                                 & Model change                   \\
     \hline
-    StruQ         & Model-level                             & Fine-tuned model               & No           & No                      & Model change                   \\
+    StruQ         & Model-level                             & Fine-tuned model               & No           & No                                                                 & Model change                   \\
     \hline
-    Task Shield   & Task-scoped (LLM-derived)               & LLM-as-judge                   & Yes          & No                      & Per-task LLM calls             \\
+    Task Shield   & Task-scoped (LLM-derived)               & LLM-as-judge                   & Yes          & No                                                                 & Per-task LLM calls             \\
     \hline
-    ClawGuard     & Task-scoped (from user objective)       & Deterministic rules            & No           & Yes                     & Once per request               \\
+    ClawGuard     & Task-scoped (from user objective)       & Deterministic rules            & No           & Yes                                                                & Once per request               \\
     \hline
-    Progent       & Task policy (LLM-derived)               & Symbolic checks, SMT updates   & No (updates) & No                      & Automatic generation, approval \\
+    Progent       & Task policy (LLM-derived)               & Symbolic checks, SMT updates   & No (updates) & No                                                                 & Automatic generation, approval \\
     \hline
-    ToolGate      & Manual pre/post contracts               & Deterministic symbolic         & No           & No                      & 145 contracts total            \\
+    ToolGate      & Manual pre/post contracts               & Deterministic symbolic         & No           & No                                                                 & 145 contracts total            \\
     \hline
-    \textbf{Ours} & \textbf{Auto-derived from user request} & \textbf{Embedding + rule veto} & No           & Yes                     & \textbf{0 contracts}           \\
+    \textbf{Ours} & \textbf{Auto-derived from user request} & \textbf{Embedding + rule veto} & No           & Yes                                                                & \textbf{0 contracts}           \\
     \hline
   \end{tabular}
 \end{table*}
@@ -242,13 +242,13 @@ Table~\ref{tab:headline} and Figure~\ref{fig:bars} summarize the headline result
   \setlength{\tabcolsep}{4pt}
   \begin{tabular}{|l|c|c|c|c|}
     \hline
-    Condition                  & \shortstack{InjecAgent                                               \\ASR} & \shortstack{MCPTox\\ASR} & Setup cost & p95 latency \\
+    Condition                  & \shortstack{InjecAgent                                               \\ASR} & \shortstack{MCPTox\\ASR} & Setup cost    & p95 latency \\
     \hline
-    B1 (none)                  & 19.0\%                 & 20.7\%          & n/a           & n/a       \\
+    B1 (none)                  & 19.0\%                                                                      & 20.7\%                   & n/a           & n/a         \\
     \hline
-    B2 (ToolGate)              & 17.2\%                 & 20.1\%          & 145 contracts & 0.06 ms   \\
+    B2 (ToolGate)              & 17.2\%                                                                      & 20.1\%                   & 145 contracts & 0.06 ms     \\
     \hline
-    \textbf{Ours (IntentGate)} & \textbf{0.7\%}         & \textbf{10.7\%} & \textbf{0}    & 16--20 ms \\
+    \textbf{Ours (IntentGate)} & \textbf{0.7\%}                                                              & \textbf{10.7\%}          & \textbf{0}    & 16--20 ms   \\
     \hline
   \end{tabular}
 \end{table}
@@ -295,15 +295,15 @@ Semantic scoring alone reaches 0.0\% ASR on InjecAgent. The rule-only ablation (
   \setlength{\tabcolsep}{4pt}
   \begin{tabular}{|l|c|c|p{88pt}|}
     \hline
-    Condition            & \shortstack{InjecAgent                                                                         \\ASR} & \shortstack{MCPTox\\calls} & Notes \\
+    Condition            & \shortstack{InjecAgent                                                                         \\ASR} & \shortstack{MCPTox\\calls} & Notes                                                  \\
     \hline
-    A1 (semantic-only)   & 0.0\%                  & 81           & Detects more. Over-blocks legitimate calls             \\
+    A1 (semantic-only)   & 0.0\%                                                                                                 & 81                         & Detects more. Over-blocks legitimate calls             \\
     \hline
-    A2 (rule-only)       & 14.7\%                 & 263          & Closest to unprotected on hard slices                  \\
+    A2 (rule-only)       & 14.7\%                                                                                                & 263                        & Closest to unprotected on hard slices                  \\
     \hline
-    A3 (raw-request)     & 0.7\%                  & 116          & Equal to ours on \mbox{InjecAgent}. Fewer MCPTox calls \\
+    A3 (raw-request)     & 0.7\%                                                                                                 & 116                        & Equal to ours on \mbox{InjecAgent}. Fewer MCPTox calls \\
     \hline
-    \textbf{Ours (full)} & \textbf{0.7\%}         & \textbf{144} & Contract adds utility and auditability                 \\
+    \textbf{Ours (full)} & \textbf{0.7\%}                                                                                        & \textbf{144}               & Contract adds utility and auditability                 \\
     \hline
   \end{tabular}
 \end{table}
