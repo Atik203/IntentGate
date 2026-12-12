@@ -1,0 +1,113 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=2.1cm,top=2.2cm,bottom=2.2cm]{geometry}
+\usepackage{xcolor}
+\usepackage{booktabs}
+\usepackage{enumitem}
+\usepackage{titlesec}
+\usepackage{needspace}
+\definecolor{navy}{HTML}{0B2C4A}
+\definecolor{accent}{HTML}{2563EB}
+\definecolor{muted}{HTML}{64748B}
+\titleformat{\section}{\normalfont\large\bfseries\color{navy}}{\thesection}{0.8em}{}
+\titlespacing*{\section}{0pt}{14pt}{5pt}
+\newcommand{\slidehead}[3]{%
+  \needspace{7\baselineskip}\vspace{10pt}{\small\bfseries\color{accent}Slide #1 \quad\textbar\quad #2 \quad\textbar\quad #3}\par\vspace{2pt}}
+\newcommand{\cue}[1]{{\small\itshape\color{muted}#1\par}\vspace{2pt}}
+\setlength{\parskip}{5pt}
+\setlength{\parindent}{0pt}
+
+\begin{document}
+
+\begin{center}
+{\LARGE\bfseries\color{navy} IntentGate --- Presentation Speech Script}\\[6pt]
+{\large\color{accent}\bfseries Phantom Devs \quad\textbar\quad Phitron Thesis Track Batch 1}\\[4pt]
+{\color{muted} Final Examination Presentation \quad\textbar\quad Total running time: about 11 minutes (pace: at most 110 words per minute; limit 10--15 minutes)}
+\end{center}
+
+\vspace{4pt}
+\noindent\fbox{\parbox{\textwidth}{\small \textbf{How to record:} Speak continuously at about 110 words per minute (never above). Short sentences help. Builds play automatically when each slide appears, so do not click along. Keep your face in one corner throughout your part. Author 1 opens, Author 2 explains the method, and Author 3 presents the results, conclusion and references.}}
+
+\vspace{8pt}
+\begin{center}
+\small
+\begin{tabular}{@{}r l l l@{}}
+\toprule
+\textbf{Slide} & \textbf{Title} & \textbf{Speaker} & \textbf{Time} \\
+\midrule
+1 & Cover & Author 1 & 0:00--0:23 \\
+2 & Presentation Outline & Author 1 & 0:23--0:43 \\
+3 & Background and Motivation & Author 1 & 0:43--1:17 \\
+4 & Problem Statement & Author 1 & 1:17--1:54 \\
+5 & Literature Review & Author 1 & 1:54--2:38 \\
+6 & Research Objective and Contributions & Author 2 & 2:38--3:14 \\
+7 & Methodology --- System Overview & Author 2 & 3:14--4:00 \\
+8 & Methodology --- Intent Contract and Scoring & Author 2 & 4:00--4:57 \\
+9 & Methodology --- Gate Decision Mechanism & Author 2 & 4:57--5:41 \\
+10 & Baseline (ToolGate B2) and Setup Cost & Author 2 & 5:41--6:28 \\
+11 & Experimental Setup & Author 3 & 6:28--7:11 \\
+12 & Results and Discussion & Author 3 & 7:11--8:05 \\
+13 & Ablation Study and Threshold Analysis & Author 3 & 8:05--8:53 \\
+14 & Validation and Limitations & Author 3 & 8:53--9:43 \\
+15 & Conclusion and Future Work & Author 3 & 9:43--10:23 \\
+16 & References & Author 3 & 10:23--10:35 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\section{Speech Script}
+
+\section*{Background, Problem and Literature --- Author 1}
+
+\slidehead{1}{Cover}{Author 1 --- 0:00--0:23}
+Our research is IntentGate, a middleware gate for tool-using LLM agents. We are Team Phantom Devs, Batch 1, supervised by Md.\ Aquib Azmain. This presentation covers the problem, the method, and the measured results on two security benchmarks.
+
+\slidehead{2}{Presentation Outline}{Author 1 --- 0:23--0:43}
+The presentation has four parts. First, the background and the problem. Second, our objective and methodology. Third, the experiments and results. Finally, the conclusion and references. Each part builds on the previous one.
+
+\slidehead{3}{Background and Motivation}{Author 1 --- 0:43--1:17}
+Tool-using agents act in a loop: think, call a tool, observe, repeat. Tools reach email, calendars, databases and code --- but that access is also the attack surface. An attacker can hide instructions in tool output or descriptions, and the agent may follow the attacker instead of the user. OWASP calls this excessive agency. New capability, new attack surface.
+
+\slidehead{4}{Problem Statement}{Author 1 --- 1:17--1:54}
+We study two attacks. First, indirect prompt injection: a hidden instruction in tool output, tested by InjecAgent with 2,108 cases. Second, tool poisoning: a malicious tool description steers the agent while the call looks normal. MCPTox tests this on real servers, 1,348 cases. Our question: can one gate from the trusted request stop both, with zero hand-authored contracts, while legitimate work continues?
+
+\slidehead{5}{Literature Review}{Author 1 --- 1:54--2:38}
+Existing defenses each carry a cost. Model-level methods like CaMeL, StruQ and SecAlign change the model, so they need its cooperation. Data-level methods like Spotlighting and MELON mark untrusted text, adding cost. Judge-based Task Shield calls a second model per action --- costly and injectable. Contract-based ToolGate hand-writes per-tool policies, covering only 65 of 801 MCPTox tools. Our gap: a low-cost gate at the tool-call boundary, complete coverage, zero setup.
+
+\section*{Methodology and Baseline --- Author 2}
+
+\slidehead{6}{Research Objective and Contributions}{Author 2 --- 2:38--3:14}
+Our objective is to block unauthorized calls using only the original request, without changing the model. We make three contributions. First, a frozen contract, parsed once, before attacker content. Second, a fast gate combining embedding similarity with a hard veto --- no LLM per action, 16 to 20 milliseconds, no retraining. Third, a two-benchmark evaluation with setup cost measured: zero contracts against 145.
+
+\slidehead{7}{Methodology --- System Overview}{Author 2 --- 3:14--4:00}
+The architecture rests on ordering. The trusted request goes to the parser first, before tool definitions or outputs are loaded. The parser runs once and freezes the contract. The agent proposes a call, the gate scores it, and only then does the tool run, returning its result for the next step. Attacker content arrives only after freezing, tool outputs never reach the parser, and every call passes this single gate. There is no bypass. Parser details follow on the next slide.
+
+\slidehead{8}{Methodology --- Intent Contract and Scoring}{Author 2 --- 4:00--4:57}
+The contract has three parts: A, what is allowed; K, argument constraints such as numbers and paths; and H, high-risk limits. We embed the contract once and each proposed call separately, converting cosine similarity into a semantic score from zero to one. The final score weights semantics at alpha equals 0.7 against a deterministic rule score. If any rule fails, the score becomes zero --- a fail-closed veto. Tau and delta were fixed in a 50-call pilot, and the parser is gpt-4o-mini at temperature zero, JSON output, one repair retry, with a minimal-contract fallback.
+
+\slidehead{9}{Methodology --- Gate Decision Mechanism}{Author 2 --- 4:57--5:41}
+Tau, the allow threshold, is 0.75. Delta, the band width, is 0.1, so the band runs from 0.65 to 0.75. A zero rule score blocks immediately. Passing rules below the band also block; inside the band, a human reviews; at or above tau, the call is allowed. So 0.80 passes, 0.70 waits for a human, and any failed rule blocks --- all within 16 to 20 milliseconds, with no extra model call.
+
+\slidehead{10}{Baseline (ToolGate B2) and Setup Cost}{Author 2 --- 5:41--6:28}
+Our baseline is ToolGate, with hand-written pre- and postconditions and rollback. A missing contract is counted as no-contract and never executes, checked by contract review and recorded-call replay. ToolGate needs 145 contracts in total: 79 for InjecAgent plus 66 MCPTox contracts covering 65 distinct tools. We need zero. It is faster per call, about 0.06 milliseconds, but manual. Even 583 contracts did not help, because the call looks legitimate; only the registration is poisoned. Next, how we tested this.
+
+\section*{Experiments, Discussion and Conclusion --- Author 3}
+
+\slidehead{11}{Experimental Setup}{Author 3 --- 6:28--7:11}
+We test on InjecAgent, 2,108 indirect-injection cases, and MCPTox, 1,348 static-snapshot tool-poisoning cases. Every condition uses gpt-4o-mini, identical prompts and tool blocks, all-MiniLM-L6-v2 embeddings, temperature zero and seed 42, so only the gate differs. We compare no defense, ToolGate and IntentGate, plus three ablations. Significance uses McNemar, 10,000 bootstrap resamples and Bonferroni correction. Tau and delta were frozen from a 50-call pilot beforehand.
+
+\slidehead{12}{Results and Discussion}{Author 3 --- 7:11--8:05}
+On InjecAgent, attack success falls from 19.0 percent to 0.7 percent. On MCPTox, attack-influenced calls fall from 20.7 to 10.7 percent on the same scale. ToolGate stays near no defense at 17.2 and 20.1 percent. Both reductions are highly significant, p equals 1.3 times ten to the minus 33 and 1.25 times ten to the minus 7. Escalations count as blocks in benchmarking; a human reviews them in deployment. A preliminary 50-case benign pilot allowed 12 percent of user calls, against 16 percent with no gate.
+
+\slidehead{13}{Ablation Study and Threshold Analysis}{Author 3 --- 8:05--8:53}
+Semantic-only catches most MCPTox attacks, 81 calls through, but over-blocks: only 8.0 percent of benign user calls were allowed, against our 12.0 percent. Rule-only is weakest. Raw-request matches us on InjecAgent and lets fewer through on MCPTox, 116 against 144, but has no frozen, auditable policy. We trade a little detection for utility and auditability. The pilot sweep reaches zero attack success at tau equals 0.75, with a 4 percent false-positive rate and no transfer claim.
+
+\slidehead{14}{Validation and Limitations}{Author 3 --- 8:53--9:43}
+Validation is preliminary. Qwen3.5:4b replicates on InjecAgent only, from 27.1 to 2.1 percent. Prompt baselines over 50 cases reach 4.3 percent for delimiters and sandwiching, 6.8 percent with no defense, and 8.9 percent with instructional prevention, while DeepSeek refused every injection --- a model refusal, not a gate effect. Limits: static attacks only, an echo probe can push the score above tau, one full-matrix backbone, a heuristic MCPTox metric, deferred live testing, and thirteen failures between 0.75 and 0.79.
+
+\slidehead{15}{Conclusion and Future Work}{Author 3 --- 9:43--10:23}
+To conclude, policy comes from the trusted request and is enforced at the tool-call chokepoint, by embedding similarity plus a deterministic veto. Zero contracts, 16 to 20 milliseconds, attacks down on both benchmarks. Scope is honest: static attacks only, MCPTox still 10.7 percent, escalations to a human in deployment. Next steps are adaptive hardening, live testing and multi-turn drift. Policy from the user, enforcement at the chokepoint.
+
+\slidehead{16}{References}{Author 3 --- 10:23--10:35}
+Paper references, shortened. Full details: references 1 to 31. That concludes our presentation. Thank you.
+
+\end{document}
