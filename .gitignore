@@ -33,3 +33,4 @@ IEEE-conference/authors.local.*
 .vscode/
 **/public/fonts/fa-solid-900.woff2
 .env
+Slide/
